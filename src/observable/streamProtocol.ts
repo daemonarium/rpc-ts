@@ -1,6 +1,6 @@
 /**
  * Wire types for the observation stream protocol
- * (cpp-rpc/src/examples/structures/stream_protocol.hpp).
+ * (rpc-cpp/src/serialization/stream_protocol.hpp).
  */
 
 export interface StreamHandle {

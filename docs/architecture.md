@@ -152,7 +152,7 @@ constructor(
 
 `streamChannel` opcjonalny: mux wtedy startuje RPC na `rpcClient`, a `stream_*` czyta z osobnego kanału. Bez niego Starter = Channel (jeden socket).
 
-Przykład — `table` w [`../observable-db/src/structures/observable_db.hpp`](../observable-db/src/structures/observable_db.hpp):
+Przykład — `table` w [`contracts/include/waos/observable_db.hpp`](https://github.com/daemonarium/contracts/blob/v0.1.0/include/waos/observable_db.hpp):
 
 ```ts
 attachStreamMessages(scanClient)
