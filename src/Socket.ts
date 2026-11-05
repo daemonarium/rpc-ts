@@ -30,6 +30,11 @@ export interface Socket {
   getFlags(): number
 
   /**
+   * Replace socket flags. SOCKET_FLAG_ERROR (0x08) means the peer is gone.
+   */
+  setFlags(flags: number): void
+
+  /**
    * Check if socket is readable
    */
   isReadable(): boolean

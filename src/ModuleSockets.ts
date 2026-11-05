@@ -94,6 +94,10 @@ export class ModuleSocket implements Socket {
     return this.getDataView().getUint8(SOCKET_INFO_FLAGS_OFFSET)
   }
 
+  setFlags(flags: number): void {
+    this.getDataView().setUint8(SOCKET_INFO_FLAGS_OFFSET, flags & 0xff)
+  }
+
   /**
    * Check if socket is readable
    */
