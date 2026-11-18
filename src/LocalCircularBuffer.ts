@@ -305,11 +305,11 @@ export class LocalCircularBuffer implements CircularBuffer {
       const pokeAtEnd = writeAtEnd - offset
       dataBuffer.set(sourceArray.subarray(0, pokeAtEnd), writeOffset + offset)
       if (writeAtStart > 0) {
-        dataBuffer.set(sourceArray.subarray(pokeAtEnd), 0)
+        dataBuffer.set(sourceArray.subarray(pokeAtEnd, pokeAtEnd + writeAtStart), 0)
       }
     } else {
       const offsetRest = offset - writeAtEnd
-      const pokeLength = writeAtEnd - offsetRest
+      const pokeLength = writeAtStart - offsetRest
       if (pokeLength > 0) {
         dataBuffer.set(sourceArray.subarray(0, pokeLength), offsetRest)
       }

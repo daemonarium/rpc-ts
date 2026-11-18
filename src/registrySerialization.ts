@@ -200,11 +200,40 @@ export function createTypeRegistrySerializationRegistry(): TypeRegistry {
     name: 'streamable_annotation', kind: TypeKind.DynamicObject, members: [],
     bases: [memberAnnotationType]
   })
-  // Typed-codec order must match C++ type_registry_blob:
-  // type_description, read_annotation, observable_annotation, streamable_annotation
+  const stringType = registry.getTypeByName('string')
+  const tableAnnotationType = TypeDescription.create({
+    name: 'table_annotation', kind: TypeKind.DynamicObject, members: [
+      { name: 'name', type: stringType, annotations: [] },
+    ]
+  })
+  const indexAnnotationType = TypeDescription.create({
+    name: 'index_annotation', kind: TypeKind.DynamicObject, members: [
+      { name: 'name', type: stringType, annotations: [] },
+      { name: 'source', type: stringType, annotations: [] },
+    ]
+  })
+  const mvAnnotationType = TypeDescription.create({
+    name: 'mv_annotation', kind: TypeKind.DynamicObject, members: [
+      { name: 'name', type: stringType, annotations: [] },
+    ]
+  })
+  const indexFnAnnotationType = TypeDescription.create({
+    name: 'index_fn_annotation', kind: TypeKind.DynamicObject, members: [],
+    bases: [memberAnnotationType]
+  })
+  // Typed-codec order must match C++ type_registry_blob plus the
+  // example-schema serialize hook:
+  // type_description, read_annotation, observable_annotation,
+  // streamable_annotation, table_annotation, index_annotation,
+  // mv_annotation, index_fn_annotation.
+  // member_annotation stays last and is not emitted by C++.
   registry.registerType(readAnnotationType)
   registry.registerType(observableAnnotationType)
   registry.registerType(streamableAnnotationType)
+  registry.registerType(tableAnnotationType)
+  registry.registerType(indexAnnotationType)
+  registry.registerType(mvAnnotationType)
+  registry.registerType(indexFnAnnotationType)
   registry.registerType(memberAnnotationType)
   return registry
 
