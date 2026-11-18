@@ -2,8 +2,9 @@
  * Typed lens over Observable<BinaryEntry>.
  *
  * Decodes key/value at the boundary and keeps its own LWW map that PRESERVES
- * tombstones as `value: null` (parallel to a future C++ decoded_observable<K, V>
- * using std::optional<V>). The source Observable drops tombstones internally;
+ * tombstones as `value: null` (parallel to C++ `decoded_observable<K, V>`
+ * in `rpc-cpp/src/observable/decoded_observable.hpp`, using `std::optional<V>`).
+ * The source Observable drops tombstones internally;
  * this layer keeps them so consumers can distinguish "deleted" from "never seen".
  *
  * Lazy like Observable: the source is subscribed only while this object has at
