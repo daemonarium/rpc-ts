@@ -206,12 +206,11 @@ export function createTypeRegistrySerializationRegistry(): TypeRegistry {
       { name: 'name', type: stringType, annotations: [] },
     ]
   })
-  const indexAnnotationType = TypeDescription.create({
-    name: 'index_annotation', kind: TypeKind.DynamicObject, members: [
-      { name: 'name', type: stringType, annotations: [] },
-      { name: 'source', type: stringType, annotations: [] },
-    ]
-  })
+    const indexAnnotationType = TypeDescription.create({
+      name: 'index_annotation', kind: TypeKind.DynamicObject, members: [
+        { name: 'name', type: stringType, annotations: [] },
+      ]
+    })
   const mvAnnotationType = TypeDescription.create({
     name: 'mv_annotation', kind: TypeKind.DynamicObject, members: [
       { name: 'name', type: stringType, annotations: [] },
@@ -226,6 +225,7 @@ export function createTypeRegistrySerializationRegistry(): TypeRegistry {
   // type_description, read_annotation, observable_annotation,
   // streamable_annotation, table_annotation, index_annotation,
   // mv_annotation, index_fn_annotation.
+  // index_annotation members must match odb::index_annotation (name only).
   // member_annotation stays last and is not emitted by C++.
   registry.registerType(readAnnotationType)
   registry.registerType(observableAnnotationType)
