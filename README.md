@@ -35,6 +35,12 @@ import {
 npx rpc-codegen module.wasm -l "TS Client" -s 0
 ```
 
+Modules that register RPC in `start()` (the rpc-cpp `module.cpp` pattern) need `--start`:
+
+```
+npx rpc-codegen module.wasm -l "C++ Client" -s 0 --start
+```
+
 Languages: `C++ Types`, `C++ Client`, `C++ Server`, `TS Type Registry`, `TS Server`, `TS Client`.
 
 ## Formats

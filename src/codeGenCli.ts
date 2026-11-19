@@ -79,21 +79,25 @@ function wasiImports(memory: WebAssembly.Memory) {
   }
 }
 
-function waosImports() {
+function waosImports(callStart: boolean) {
   return {
-    waos_socket_flush(socket: number) {
-      throw new Error('waos_socket_flush not implemented')
-    },  
-    waos_socket_input_drain(socket: number) {
-      throw new Error('waos_socket_input_drain not implemented')
+    waos_socket_flush(_socket: number) {
+      if (!callStart) {
+        throw new Error('waos_socket_flush not implemented')
+      }
     },
-    waos_use_mana(mana: number) {
+    waos_socket_input_drain(_socket: number) {
+      if (!callStart) {
+        throw new Error('waos_socket_input_drain not implemented')
+      }
+    },
+    waos_use_mana(_mana: number) {
       // ignore
     }
   }
 }
 
-async function loadWasmModule(filePath: string, socket: number = 0): Promise<TypeRegistry> {
+async function loadWasmModule(filePath: string, socket: number = 0, callStart = false): Promise<TypeRegistry> {
   const wasmBuffer = readFileSync(filePath)
   const wasmModule = await WebAssembly.compile(wasmBuffer)
   const memory = new WebAssembly.Memory({ initial: 1024, maximum: 2048 })
@@ -102,7 +106,7 @@ async function loadWasmModule(filePath: string, socket: number = 0): Promise<Typ
     env: {
       memory: memory,
     },
-    waos: waosImports()
+    waos: waosImports(callStart)
   }
 
   const moduleImports = WebAssembly.Module.imports(wasmModule)
@@ -118,6 +122,10 @@ async function loadWasmModule(filePath: string, socket: number = 0): Promise<Typ
   const instance = await WebAssembly.instantiate(wasmModule, imports)
   //@ts-ignore
   instance.exports._initialize()
+  if (callStart) {
+    const start = instance.exports.start as (() => void) | undefined
+    if (start) start()
+  }
   
   // Read RPC description from WASM
   const pointer = (instance.exports.malloc as (size: number) => number)(4)
@@ -181,6 +189,11 @@ async function main() {
       default: 0,
       demandOption: true,
     })
+    .option('start', {
+      type: 'boolean',
+      default: false,
+      description: 'Call the module start() export before reading rpc_description',
+    })
     .help()
     .alias('help', 'h')
     .version(false)
@@ -196,7 +209,7 @@ async function main() {
 
   try {
     if (inputFile.endsWith('.wasm')) {
-      registry = await loadWasmModule(inputFile, argv.socket)
+      registry = await loadWasmModule(inputFile, argv.socket, argv.start === true)
     } else if (inputFile.endsWith('.wdef')) {
       registry = loadWdefFile(inputFile)
     } else {
@@ -231,6 +244,10 @@ async function main() {
     }
 
     const code = await generator.generate(registry, options)
+    if (code.trimStart().startsWith('// No object types with methods found')) {
+      console.error('Error: No object types with methods found. Modules that register RPC in start() need --start.')
+      process.exit(1)
+    }
     console.log(code)
   } catch (error) {
     console.error('Error generating code:', error instanceof Error ? error.message : String(error))

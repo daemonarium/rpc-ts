@@ -164,18 +164,19 @@ const alwaysScan = ref.fetch()
 watch.subscribe(consumer)
 ```
 
-`rpc-codegen` na surowym `.wasm` **nie** woła `start()` / `register_all()`. Dla modułów, które rejestrują API dopiero w `start()` (observable-db), spawn w kernelu i `readRawRpcDescription`:
+`rpc-codegen` na surowym `.wasm` woła `start()` tylko z `--start`. Moduły w stylu rpc-cpp `module.cpp` rejestrują API w `start()`, więc klient C++/TS wymaga tej flagi. Kernel-shield rejestruje się w `rpc_description` i flagi nie potrzebuje. Dla observable-db, które buduje opis dopiero po spawnie w kernelu, spawn i `readRawRpcDescription`:
 
 ```bash
 cmake --build cmake-build-emscripten --target observable-db
 npm run generate:client -w @wa-os/observable-db-tests
 ```
 
-Ogólne CLI (moduły z pełnym registry już po `_initialize()`):
+Ogólne CLI:
 
 ```bash
 cd ts-rpc && npm run build
 node dist/src/codeGenCli.js path/to/module.wasm -l "TS Client" -s 0
+node dist/src/codeGenCli.js path/to/module.wasm -l "C++ Client" -s 0 --start
 ```
 
 Dostępne języki: `C++ Types`, `C++ Client`, `C++ Server`, `TS Type Registry`, `TS Server`, `TS Client`.
