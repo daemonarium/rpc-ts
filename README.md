@@ -43,6 +43,8 @@ npx rpc-codegen module.wasm -l "C++ Client" -s 0 --start
 
 Languages: `C++ Types`, `C++ Client`, `C++ Server`, `TS Type Registry`, `TS Server`, `TS Client`.
 
+`SocketRpcClient.failPending(reason)` rejects every in-flight call. A later response for that id is ignored. Process death is not this package's job; a kernel host uses `watchRpcClient`.
+
 ## Formats
 
 The byte layouts live with the C++ library:

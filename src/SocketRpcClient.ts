@@ -84,7 +84,7 @@ export class SocketRpcClient implements RpcClient, MessageChannel {
     this.messageChannel.onMessage(RPC_RESPONSE_TYPE, (msg: { request_id: number | bigint }, _payloadSize: number) => {
       const requestId = toRequestId(msg.request_id)
       const pending = this.responseHandlers.get(requestId)
-      if (!pending) throw new Error(`Response handler ${requestId.toString()} not found`)
+      if (!pending) return
       this.responseHandlers.delete(requestId)
       if (pending.returnType.kind === TypeKind.Void) {
         pending.resolve(undefined)
@@ -101,7 +101,7 @@ export class SocketRpcClient implements RpcClient, MessageChannel {
     this.messageChannel.onMessage(RPC_ERROR_TYPE, (msg: { request_id: number | bigint }) => {
       const requestId = toRequestId(msg.request_id)
       const pending = this.responseHandlers.get(requestId)
-      if (!pending) throw new Error(`Response handler ${requestId.toString()} not found`)
+      if (!pending) return
       this.responseHandlers.delete(requestId)
       const exc = this.messageChannel.getReader().readException()
       this.messageChannel.getReader().readRest()
@@ -195,6 +195,16 @@ export class SocketRpcClient implements RpcClient, MessageChannel {
     writer.endFrame()
     this.messageChannel.commitSend()
     return promise
+  }
+
+  // Reject every in-flight call with the same reason. A later response for a
+  // cleared id is ignored. New calls keep working.
+  failPending(reason: unknown): void {
+    const pending = [...this.responseHandlers.values()]
+    this.responseHandlers.clear()
+    for (const handler of pending) {
+      handler.reject(reason)
+    }
   }
 
   handleResponse(): void {

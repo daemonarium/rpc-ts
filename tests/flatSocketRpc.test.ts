@@ -366,4 +366,77 @@ describe('FlatSocketRpc (format: flat)', () => {
     expect(customText).to.equal('custom hello')
     expect(await rpcPromise).to.equal(30)
   })
+
+  it('failPending rejects one call', async () => {
+    const { registry, methods } = createTestRegistry()
+    const codecs = new CodecRegistry()
+    const { s0 } = createLoopbackPair()
+    const client = new SocketRpcClient(s0, registry, codecs, FLAT)
+    const promise = client.call(methods.addId, 1, 2)
+    client.failPending(new Error('peer dead'))
+    try {
+      await promise
+      expect.fail('expected rejection')
+    } catch (e) {
+      expect((e as Error).message).to.equal('peer dead')
+    }
+  })
+
+  it('failPending rejects two calls with the same reason', async () => {
+    const { registry, methods } = createTestRegistry()
+    const codecs = new CodecRegistry()
+    const { s0 } = createLoopbackPair()
+    const client = new SocketRpcClient(s0, registry, codecs, FLAT)
+    const reason = new Error('peer dead')
+    const first = client.call(methods.addId, 1, 2)
+    const second = client.call(methods.noopId)
+    client.failPending(reason)
+    const caught: unknown[] = []
+    for (const promise of [first, second]) {
+      try {
+        await promise
+        expect.fail('expected rejection')
+      } catch (e) {
+        caught.push(e)
+      }
+    }
+    expect(caught[0]).to.equal(reason)
+    expect(caught[1]).to.equal(reason)
+  })
+
+  it('failPending on an empty client', () => {
+    const { registry } = createTestRegistry()
+    const codecs = new CodecRegistry()
+    const { s0 } = createLoopbackPair()
+    const client = new SocketRpcClient(s0, registry, codecs, FLAT)
+    client.failPending(new Error('peer dead'))
+  })
+
+  it('call works after failPending', async () => {
+    const { registry, methods } = createTestRegistry()
+    const codecs = new CodecRegistry()
+    const { s0, s1, transfer } = createLoopbackPair()
+    const server = new SocketRpcServer(s1, registry, codecs, FLAT)
+    const client = new SocketRpcClient(s0, registry, codecs, FLAT)
+    const dropped = client.call(methods.addId, 1, 1)
+    client.failPending(new Error('peer dead'))
+    await dropped.catch(() => undefined)
+    const promise = client.call(methods.addId, 3, 5)
+    await rpcRoundtrip(transfer, s0, s1, server, client)
+    expect(await promise).to.equal(8)
+  })
+
+  it('late response after failPending does not throw', async () => {
+    const { registry, methods } = createTestRegistry()
+    const codecs = new CodecRegistry()
+    const { s0, s1, transfer } = createLoopbackPair()
+    const server = new SocketRpcServer(s1, registry, codecs, FLAT)
+    const client = new SocketRpcClient(s0, registry, codecs, FLAT)
+    const dropped = client.call(methods.addId, 1, 2)
+    client.failPending(new Error('peer dead'))
+    await dropped.catch(() => undefined)
+    server.channel().sendMessage('rpc_response', { request_id: 0n })
+    transfer(s1, s0)
+    await client.channel().handleData()
+  })
 })
