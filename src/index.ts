@@ -42,6 +42,7 @@ export {
   TypeDescription,
   TypeRegistry,
   TypeKind,
+  isMemberRead,
   isMemberObservable,
   isMemberStreamable,
   isMemberObservableOrStreamable,

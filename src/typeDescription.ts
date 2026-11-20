@@ -257,6 +257,12 @@ function annotationTypeName(annotation: TypedValue | undefined): string | undefi
   return annotation._type
 }
 
+export function isMemberRead(member: TypeMember): boolean {
+  return (member.annotations ?? []).some((annotation) =>
+    annotationTypeName(annotation) === 'read_annotation'
+  )
+}
+
 export function isMemberObservable(member: TypeMember): boolean {
   return (member.annotations ?? []).some((annotation) =>
     annotationTypeName(annotation) === 'observable_annotation'
